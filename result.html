@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Eye Disease Detector</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #cddafd;
+      --secondary: #fde2e4;
+      --accent: #d0f4de;
+      --background: #f6f6f6;
+      --text: #2e2e2e;
+      --glass: rgba(255, 255, 255, 0.4);
+      --shadow: rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: linear-gradient(120deg, #f6f6f6, #e7f0fd);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    nav {
+      background: var(--primary);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 20px var(--shadow);
+    }
+
+    nav h1 {
+      color: #444;
+      font-size: 1.8rem;
+    }
+
+    nav a {
+      color: #333;
+      text-decoration: none;
+      margin-left: 1.5rem;
+      font-weight: 600;
+    }
+
+    .container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4rem 2rem;
+  width: 900px;
+  max-width: 100%;
+  position: relative;
+  overflow: hidden;
+  margin: 0 auto;
+}
+
+
+
+    @keyframes slideUp {
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    h2 {
+      font-size: 2.2rem;
+      color: #5E60CE;
+      margin-bottom: 1rem;
+    }
+
+    p.description {
+      color: #666;
+      margin-bottom: 2rem;
+      font-size: 1rem;
+    }
+
+    input[type="file"] {
+      padding: 0.7rem;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      background-color: #fff;
+    }
+
+    button {
+      margin-top: 1.5rem;
+      padding: 0.8rem 2rem;
+      background: #5E60CE;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: #4E4FC2;
+    }
+
+    .result-card {
+  margin-top: 2rem;
+  padding: 2rem 2.5rem;
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.7), rgba(245, 245, 255, 0.6));
+  backdrop-filter: blur(20px);
+  width:700px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #2c2c2c;
+  font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+  animation: slideUp 0.9s ease-in-out;
+  transition: transform 0.3s ease;
+}
+
+.result-card:hover {
+  transform: scale(1.015);
+}
+
+.result-heading {
+  font-size: 1.6rem;
+  color: #4c4cff;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.section-heading {
+  margin-top: 1.2rem;
+  font-size: 1.25rem;
+  color: #3a3a3a;
+  border-left: 4px solid #89c2d9;
+  padding-left: 0.5rem;
+  font-weight: 500;
+}
+
+.styled-list {
+  list-style: none;
+  padding-left: 0;
+  margin-top: 0.5rem;
+}
+
+.styled-list li {
+  background: rgba(255, 255, 255, 0.4);
+  margin-bottom: 0.5rem;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  color: #222;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: background 0.3s;
+}
+
+.styled-list li:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background-color: #F0F4FF;
+      color: #888;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <h1><i class="fa-solid fa-stethoscope"></i> Vision Guard</h1>
+    <div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="form-wrapper">
+      
+      {% if prediction is defined %}
+      <div class="result-card">
+        {% if image_filename %}
+  <div style="margin-top: 1rem;">
+    
+    <img src="{{ url_for('uploaded_file', filename=image_filename) }}"
+     alt="Retina Image"
+     style="width: 250px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);" />
+  </div>
+{% endif %}
+        <h3>Prediction Result: <span style="color:#5E60CE">{{ class_name }} ( {{ confidence }}%)</span></h3>
+        
+        {% if class_name %}
+<div class="result-card">
+  <h3 class="result-heading">Prediction Result: <span class="highlight">{{ class_name }} ( {{ confidence }}%)</span></h3>
+
+  <h4 class="section-heading">Symptoms:</h4>
+  <ul class="styled-list">
+    {% for s in symptoms %}
+      <li>{{ s }}</li>
+    {% endfor %}
+  </ul>
+
+  <h4 class="section-heading">Precautions:</h4>
+  <ul class="styled-list">
+    {% for p in precautions %}
+      <li>{{ p }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+      </div>
+      {% endif %}
+      {% if pdf_filename %}
+  <a href="{{ url_for('static', filename='reports/' + pdf_filename) }}"
+     download
+     style="margin-top: 1rem; display: inline-block; padding: 0.6rem 1.2rem; background: #5E60CE; color: #fff; border-radius: 8px; text-decoration: none;">
+    Download PDF Report
+  </a>
+{% endif %}
+     <div>
+<a href="/" style="color: inherit; text-decoration: none;">← Back to home</a>
+</div>
+
+    </div>
+    
+    </div>
+  
+</body>
+</html>\

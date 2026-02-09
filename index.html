@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Eye Disease Detector</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+
+  <style>
+    :root {
+      --primary: #cddafd;
+      --secondary: #fde2e4;
+      --accent: #d0f4de;
+      --background: #f6f6f6;
+      --text: #2e2e2e;
+      --glass: rgba(255, 255, 255, 0.4);
+      --shadow: rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: linear-gradient(120deg, #f6f6f6, #e7f0fd);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    nav {
+      background: var(--primary);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 20px var(--shadow);
+    }
+
+    nav h1 {
+      color: #444;
+      font-size: 1.8rem;
+    }
+
+    nav a {
+      color: #333;
+      text-decoration: none;
+      margin-left: 1.5rem;
+      font-weight: 600;
+    }
+
+    .container {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 4rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .floating-shapes {
+      position: absolute;
+      top: -20px;
+      left: -20px;
+      right: -20px;
+      bottom: -20px;
+      z-index: 0;
+      background: url('https://cdn.pixabay.com/photo/2023/10/15/ai-generated-8316265_1280.png') no-repeat center center;
+      background-size: contain;
+      opacity: 0.07;
+    }
+
+    .form-wrapper {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      padding: 2.5rem 3rem;
+      border-radius: 24px;
+      box-shadow: 0 12px 40px var(--shadow);
+      text-align: center;
+      z-index: 1;
+      animation: slideUp 1.2s ease-out forwards;
+      transform: translateY(40px);
+      opacity: 0;
+    }
+
+    @keyframes slideUp {
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    h2 {
+      font-size: 2.2rem;
+      color: #5E60CE;
+      margin-bottom: 1rem;
+    }
+
+    p.description {
+      color: #666;
+      margin-bottom: 2rem;
+      font-size: 1rem;
+    }
+
+    input[type="file"] {
+      padding: 0.7rem;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      background-color: #fff;
+    }
+
+    button {
+      margin-top: 1.5rem;
+      padding: 0.8rem 2rem;
+      background: #5E60CE;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: #4E4FC2;
+    }
+
+    .result-card {
+      margin-top: 2rem;
+      background: #fff;
+      padding: 1rem 2rem;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      animation: slideUp 1s ease;
+    }
+
+  /* Root Footer Styles */
+.footer {
+  background: #cddafd; /* Very light neutral */
+  color: #2e3253;      /* Dark slate */
+  font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding: 60px 24px 32px;
+  border-top-left-radius: 32px;
+  border-top-right-radius: 32px;
+  box-shadow: inset 0 4px 20px rgb(0 0 0 / 0.04);
+  user-select: none;
+  overflow: hidden;
+}
+
+/* Container layout */
+.footer-container {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 48px;
+}
+
+/* Section Titles */
+.footer h3 {
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: 0.13em;
+  margin-bottom: 18px;
+  position: relative;
+  color: #1a1c3d;
+  cursor: default;
+  user-select: none;
+  padding-bottom: 8px;
+}
+
+/* Animated underline */
+.footer h3::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3.5px;
+  width: 48px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #6366f1, #4f46e5);
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.footer h3:hover::after {
+  width: 100%;
+}
+
+/* Contact Section Styling */
+.contact-section p,
+.team-section ul li {
+  font-weight: 600;
+  font-size: 1rem;
+  margin: 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #2e3253dd;
+  transition: color 0.3s ease;
+}
+
+/* Hover effect on contact links */
+.contact-section a {
+  color: #4f46e5;
+  text-decoration: none;
+  font-weight: 700;
+  position: relative;
+  padding-bottom: 2px;
+}
+
+.contact-section a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0%;
+  height: 2px;
+  background: #4f46e5;
+  transition: width 0.3s ease;
+}
+
+.contact-section a:hover::after {
+  width: 100%;
+}
+
+/* Icon styling with animation */
+.contact-section p span.icon {
+  font-size: 1.3rem;
+  color: #6366f1;
+  transition: transform 0.35s ease, color 0.35s ease;
+}
+
+.contact-section p:hover span.icon {
+  transform: translateY(-3px) scale(1.15);
+  color: #4f46e5;
+}
+
+/* Team member pills with subtle glow & floating */
+.team-section ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+.team-section ul li {
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  color: #fff;
+  padding: 10px 26px;
+  border-radius: 40px;
+  box-shadow:
+    0 8px 15px rgb(99 102 241 / 0.4),
+    0 0 8px rgb(99 102 241 / 0.3);
+  cursor: default;
+  user-select: none;
+  font-weight: 700;
+  font-size: 0.97rem;
+  position: relative;
+  transition: box-shadow 0.5s ease, transform 0.4s ease;
+  animation: floatPulse 6s ease-in-out infinite;
+}
+
+.team-section ul li:hover {
+  box-shadow:
+    0 15px 30px rgb(79 70 229 / 0.7),
+    0 0 20px rgb(79 70 229 / 0.6);
+  transform: translateY(-7px) scale(1.1);
+  animation-play-state: paused;
+}
+
+/* Floating glow animation */
+@keyframes floatPulse {
+  0%, 100% {
+    transform: translateY(0);
+    box-shadow:
+      0 8px 15px rgb(99 102 241 / 0.4),
+      0 0 8px rgb(99 102 241 / 0.3);
+  }
+  50% {
+    transform: translateY(-4px);
+    box-shadow:
+      0 18px 40px rgb(99 102 241 / 0.6),
+      0 0 18px rgb(99 102 241 / 0.5);
+  }
+}
+
+/* Footer bottom small text */
+.footer-bottom {
+  text-align: center;
+  margin-top: 46px;
+  font-size: 0.87rem;
+  color: #5a5e81cc;
+  letter-spacing: 0.07em;
+  font-weight: 600;
+  font-style: italic;
+  user-select: none;
+}
+
+/* Responsive for small devices */
+@media (max-width: 640px) {
+  .footer-container {
+    flex-direction: column;
+    gap: 36px;
+  }
+
+  .team-section ul {
+    justify-content: center;
+  }
+}
+
+
+  </style>
+</head>
+<body>
+  <nav>
+    <h1><i class="fa-solid fa-stethoscope"></i> Vision Guard</h1>
+    <div>
+      <a href="login.html" class="btn btn-outline-primary btn-sm ms-3" id="userSection">Login</a>
+      <a class="btn btn-outline-primary btn-sm ms-3" onclick="logout()">Logout</a>
+      <a class="btn btn-outline-primary btn-sm ms-3" href="/analytics">Analytics</a>
+    </div>
+  </nav>
+  
+  <div class="container">
+    <div class="form-wrapper">
+      <h2>Upload Retina Image</h2>
+      <p class="description">Empowered by AI to detect retina diseases quickly and accurately.</p>
+
+      <form method="POST" enctype="multipart/form-data" id="uploadForm">
+        <input type="file" name="file" accept="image/*" required />
+        <button type="submit">Analyze Image</button>
+      </form>
+
+      {% if prediction is defined %}
+      <div class="result-card">
+        <h3>Prediction Result</h3>
+        <p style="font-size: 1.2rem;">Detected Class: <strong>{{ prediction }}</strong></p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+ 
+     <!-- FAQ SECTION -->
+<section id="faq">
+  <h2 class="faq-title">Frequently Asked Questions</h2>
+
+  <div class="faq-container">
+    <div class="faq-box">
+      <button class="faq-toggle" aria-expanded="false">
+        <span class="faq-q">What is Vision Guard?</span>
+        <span class="faq-arrow">&#9656;</span>
+      </button>
+      <div class="faq-answer">
+        <p>Vision Guard is a cutting-edge retina disease detection platform that provides precise analysis and personalized recommendations to help protect your vision.</p>
+      </div>
+    </div>
+
+    <div class="faq-box">
+      <button class="faq-toggle" aria-expanded="false">
+        <span class="faq-q">How accurate are the retina scan predictions?</span>
+        <span class="faq-arrow">&#9656;</span>
+      </button>
+      <div class="faq-answer">
+        <p>Our AI model is trained on extensive datasets and delivers high accuracy, but it is important to consult a healthcare professional for a final diagnosis.</p>
+      </div>
+    </div>
+
+    <div class="faq-box">
+      <button class="faq-toggle" aria-expanded="false">
+        <span class="faq-q">Is my data safe and confidential?</span>
+        <span class="faq-arrow">&#9656;</span>
+      </button>
+      <div class="faq-answer">
+        <p>Absolutely! Vision Guard uses secure protocols to ensure your personal data and retina scans remain private and protected.</p>
+      </div>
+    </div>
+
+    <div class="faq-box">
+      <button class="faq-toggle" aria-expanded="false">
+        <span class="faq-q">Can I use Vision Guard without professional help?</span>
+        <span class="faq-arrow">&#9656;</span>
+      </button>
+      <div class="faq-answer">
+        <p>Vision Guard is designed to assist and inform you, but it does not replace a doctor’s consultation. Always seek professional advice for medical concerns.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CSS -->
+<style>
+#faq {
+  max-width: 900px;
+  margin: 70px auto;
+  padding: 0 20px;
+  font-family: 'Inter', sans-serif;
+}
+
+.faq-title {
+  text-align: center;
+  font-size: 2.2rem;
+    margin-bottom: 40px;
+  font-weight: 800;
+  position: relative;
+}
+
+.faq-title::after {
+  content: "";
+  display: block;
+  width: 70px;
+  height: 4px;
+  background: linear-gradient(90deg, #6366f1, #4f46e5);
+  margin: 12px auto 0;
+  border-radius: 6px;
+}
+
+.faq-container {
+  display: grid;
+  gap: 20px;
+}
+
+.faq-box {
+  background: rgba(240, 244, 255, 0.65);
+  border: 1px solid rgba(127, 129, 238, 0.2);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 12px 24px rgba(99, 102, 241, 0.1);
+  transition: transform 0.3s ease;
+}
+
+.faq-box:hover {
+  transform: translateY(-4px);
+}
+
+.faq-toggle {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 22px 26px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #2e3172;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background 0.3s;
+}
+
+.faq-q {
+  flex: 1;
+}
+
+.faq-arrow {
+  font-size: 1.2rem;
+  transition: transform 0.4s ease;
+}
+
+.faq-toggle[aria-expanded="true"] .faq-arrow {
+  transform: rotate(90deg) scale(1.2);
+}
+
+.faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: all 0.4s ease;
+  background: #fff;
+  padding: 0 26px;
+  font-size: 1rem;
+  color: #444;
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+.faq-toggle[aria-expanded="true"] + .faq-answer {
+  padding: 18px 26px 26px;
+  max-height: 400px;
+}
+</style>
+
+<!-- JavaScript -->
+<script>
+  document.querySelectorAll('.faq-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', !expanded);
+    });
+  });
+</script>
+
+
+
+
+ <footer class="footer">
+  <div class="footer-container">
+    <div class="contact-section">
+      <h3>Contact Us</h3>
+      <p><span class="icon">📞</span> +1 (123) 456-7890</p>
+      <p>✉️ <a href="mailto:contact@visionguard.com">contact@visionguard.com</a></p>
+    </div>
+
+    <div class="team-section">
+      <h3>Team Members</h3>
+      <ul>
+        <li>Soham</li>
+        <li>Sookthi</li>
+        <li>Shravani</li>
+        <li>Suhas</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>&copy; 2025 Vision Guard. All rights reserved.</p>
+  </div>
+</footer>
+
+  <script type="module" src="{{ url_for('static', filename='js/firebase.js') }}"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+  const user = localStorage.getItem("loggedInUser");
+  const form = document.getElementById("uploadForm");
+
+  if (!user && form) {
+    form.style.pointerEvents = "none";
+    form.style.opacity = "0.5";
+
+    const warning = document.createElement("p");
+    warning.textContent = "⚠️ Please login to upload and analyze retina images.";
+    warning.style.color = "#d9534f";
+    warning.style.marginTop = "1rem";
+    warning.style.fontWeight = "600";
+    warning.style.fontSize = "1rem";
+
+    form.parentNode.insertBefore(warning, form.nextSibling);
+  }
+});
+
+    // ✅ Show logged-in user's name on page load
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const user = localStorage.getItem("loggedInUser");
+    const loginButton = document.getElementById("loginButton");
+    const userSection = document.getElementById("userSection");
+
+    if (user) {
+      // User is logged in – hide login button and show user info
+      if (loginButton) loginButton.style.display
+      if (userSection) {
+        userSection.innerHTML = `
+          <div style="
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 22px;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  font-size: 1rem;
+  color: #333;
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(14px);
+  transition: all 0.4s ease;
+  animation: fadeIn 0.8s ease-in-out;
+">
+  <span style="
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 20px;
+    background: linear-gradient(135deg, #e0f7fa, #d0f4de);
+    color: #2e2e2e;
+    border-radius: 50px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-transform: capitalize;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+    cursor: default;
+  "
+  onmouseover="this.style.transform='scale(1.06)'"
+  onmouseout="this.style.transform='scale(1)'"
+  >
+    <i class="fa-solid fa-hospital" style="color: #5e60ce; font-size: 1.1rem;"></i> ${user}
+  </span>
+</div>
+
+<!-- Optional animation -->
+<style>
+  @keyframes fadeIn {
+    0% { opacity: 0; transform: translateY(-10px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+</style>
+
+  
+       `;
+      }
+    } else {
+      // User is not logged in – show login button
+      if (loginButton) loginButton.style.display = "inline-block";
+    }
+  });
+   function logout() {
+    localStorage.removeItem("loggedInUser");
+    window.location.reload(); // or redirect to login page
+  }
+
+  </script>
+</body>
+</html>

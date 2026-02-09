@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Vision Guard – Disease Analytics</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Manrope', sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(to bottom right, #f0f4ff, #f6f7fb);
+      color: #2e2e3a;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      text-align: center;
+      color: #4f46e5;
+      animation: fadeIn 1.2s ease-out;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    select, button {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      background-color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s ease;
+      font-size: 0.9rem;
+    }
+
+    select:hover, button:hover {
+      background-color: #eaeaea;
+    }
+
+    canvas {
+      max-width: 700px ;
+      width: 1000px !important;
+      height: 500px !important;
+      background: white;
+      padding: 1rem;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      animation: floatUp 1s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .footer-note {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: #777;
+      font-style: italic;
+      animation: fadeIn 2s ease-in;
+    }
+
+    a.back-link {
+      margin-top: 0.5rem;
+      color: #4f46e5;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>📊 Analytics</h2>
+
+  <div class="controls">
+    <select id="chartType">
+      <option value="bar">Bar Chart</option>
+      <option value="doughnut">Doughnut Chart</option>
+      <option value="pie">Pie Chart</option>
+    </select>
+    <button onclick="downloadCSV()">Export CSV</button>
+  </div>
+
+  <canvas id="trendChart"></canvas>
+  
+  <div class="footer-note">
+    Data updates automatically after each successful scan.
+  </div>
+  <a href="/" class="back-link">← Back to Home</a>
+
+  <script>
+    const rawData = JSON.parse('{{ chart_data | tojson | safe }}');
+    const labels = Object.keys(rawData);
+    const values = Object.values(rawData);
+
+    const chartConfig = {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Cases Detected',
+          data: values,
+          borderRadius: 12,
+          backgroundColor: [
+            'rgba(94, 96, 206, 0.7)',
+            'rgba(0, 180, 216, 0.7)',
+            'rgba(255, 107, 107, 0.7)',
+            'rgba(154, 235, 163, 0.7)'
+          ],
+          hoverBackgroundColor: [
+            'rgba(94, 96, 206, 0.95)',
+            'rgba(0, 180, 216, 0.95)',
+            'rgba(255, 107, 107, 0.95)',
+            'rgba(154, 235, 163, 0.95)'
+          ]
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: {
+          duration: 1400,
+          easing: 'easeOutQuart'
+        },
+        plugins: {
+          legend: { display: false },
+          title: {
+            display: true,
+            text: 'Detected Retina Diseases (This Month)',
+            color: '#2e2e3a',
+            font: { size: 18, weight: 'bold' },
+            padding: { top: 20, bottom: 20 }
+          },
+          tooltip: {
+            backgroundColor: '#fff',
+            titleColor: '#000',
+            bodyColor: '#000',
+            borderColor: '#e0e0e0',
+            borderWidth: 1,
+            padding: 12
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { stepSize: 1, color: '#555', font: { weight: '600' } },
+            grid: { color: 'rgba(0, 0, 0, 0.05)' }
+          },
+          x: {
+            ticks: { color: '#555', font: { weight: '600' } },
+            grid: { display: false }
+          }
+        }
+      }
+    };
+
+    const ctx = document.getElementById('trendChart').getContext('2d');
+    let chart = new Chart(ctx, chartConfig);
+
+    document.getElementById('chartType').addEventListener('change', (e) => {
+      chart.destroy();
+      chartConfig.type = e.target.value;
+      chart = new Chart(ctx, chartConfig);
+    });
+
+    function downloadAsImage() {
+      const link = document.createElement('a');
+      link.download = 'retina-disease-chart.png';
+      link.href = document.getElementById('trendChart').toDataURL('image/png');
+      link.click();
+    }
+
+    function downloadCSV() {
+      let csv = 'Disease,Count\n';
+      labels.forEach((label, index) => {
+        csv += `${label},${values[index]}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      saveAs(blob, 'retina_disease_data.csv');
+    }
+  </script>
+</body>
+</html>
